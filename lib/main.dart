@@ -11,10 +11,12 @@ import 'data/repositories/item_repository.dart';
 import 'data/repositories/notification_repository.dart';
 import 'data/repositories/stock_transaction_repository.dart';
 import 'data/repositories/sync_repository.dart';
+import 'data/services/auth_service.dart';
 import 'data/services/connectivity_service.dart';
 import 'data/services/image_picker_service.dart';
 import 'data/services/local_image_storage.dart';
 import 'data/services/notification_service.dart';
+import 'data/services/secure_storage_service.dart';
 import 'modules/auth/controllers/auth_controller.dart';
 import 'modules/items/controllers/item_controller.dart';
 import 'modules/notifications/controllers/notification_controller.dart';
@@ -23,16 +25,23 @@ import 'modules/transactions/controllers/stock_transaction_controller.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await _initializeDependencies();
-  runApp(const MyApp());
+  final isAuthenticated = await _initializeDependencies();
+  runApp(MyApp(isInitiallyAuthenticated: isAuthenticated));
 }
 
-Future<void> _initializeDependencies() async {
+Future<bool> _initializeDependencies() async {
   await initializeDateFormatting('id_ID', null);
   await SupabaseService.initializeOnce();
   if (!Get.isRegistered<SupabaseService>()) {
     Get.put<SupabaseService>(SupabaseService(), permanent: true);
   }
+  if (!Get.isRegistered<SecureStorageService>()) {
+    Get.put<SecureStorageService>(SecureStorageService(), permanent: true);
+  }
+  if (!Get.isRegistered<AuthService>()) {
+    Get.put<AuthService>(AuthService(), permanent: true);
+  }
+  final hasValidStartupSession = await AuthService.to.verifyStartupSession();
 
   final localStore = createDefaultLocalInventoryStore();
   await localStore.initialize();
@@ -51,7 +60,8 @@ Future<void> _initializeDependencies() async {
   }
 
   if (!Get.isRegistered<AuthController>()) {
-    Get.put<AuthController>(AuthController(), permanent: true);
+    final authCtrl = Get.put<AuthController>(AuthController(), permanent: true);
+    authCtrl.hasStoredToken.value = hasValidStartupSession;
   }
   if (!Get.isRegistered<ImagePickerService>()) {
     Get.put<ImagePickerService>(ImagePickerService(), permanent: true);
@@ -107,14 +117,20 @@ Future<void> _initializeDependencies() async {
   if (!Get.isRegistered<SyncController>()) {
     Get.put<SyncController>(SyncController(), permanent: true);
   }
+  return hasValidStartupSession;
 }
 
 class MyApp extends StatelessWidget {
-  const MyApp({super.key});
+  const MyApp({super.key, this.isInitiallyAuthenticated = false});
+
+  final bool isInitiallyAuthenticated;
 
   String get _initialRoute {
-    if (Get.isRegistered<SupabaseService>() &&
-        SupabaseService.to.isAuthenticated) {
+    if (isInitiallyAuthenticated ||
+        (Get.isRegistered<SupabaseService>() &&
+            SupabaseService.to.isAuthenticated &&
+            (!Get.isRegistered<AuthController>() ||
+                Get.find<AuthController>().hasStoredToken.value))) {
       return Routes.dashboard;
     }
     return Routes.login;

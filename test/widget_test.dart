@@ -101,8 +101,8 @@ class _FakeStockTransactionRepository extends StockTransactionRepository {
 
 void main() {
   setUp(() {
-    Get.testMode = true;
     Get.reset();
+    Get.testMode = true;
     Get.put<SupabaseService>(SupabaseService(), permanent: true);
     Get.put<AuthController>(AuthController(), permanent: true);
     Get.put<ImagePickerService>(ImagePickerService(), permanent: true);
@@ -157,6 +157,7 @@ void main() {
     expect(find.text('Password wajib diisi.'), findsOneWidget);
 
     // Navigate to Register page
+    await tester.ensureVisible(find.text('Daftar di sini'));
     await tester.tap(find.text('Daftar di sini'));
     await tester.pumpAndSettle();
 

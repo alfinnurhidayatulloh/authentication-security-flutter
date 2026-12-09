@@ -5,7 +5,7 @@ import '../../../app/routes/app_routes.dart';
 import '../controllers/auth_controller.dart';
 import '../widgets/auth_shell.dart';
 
-/// Halaman Registrasi akun baru InventoryPro.
+/// Halaman Registrasi akun baru InventoryPro berkonsep Dark Premium.
 class RegisterPage extends StatefulWidget {
   const RegisterPage({super.key});
 
@@ -22,6 +22,12 @@ class _RegisterPageState extends State<RegisterPage> {
       TextEditingController();
 
   AuthController get _authController => Get.find<AuthController>();
+
+  @override
+  void initState() {
+    super.initState();
+    _authController.clearError();
+  }
 
   @override
   void dispose() {
@@ -49,16 +55,28 @@ class _RegisterPageState extends State<RegisterPage> {
     return AuthShell(
       showBackButton: true,
       formTitle: 'Buat Akun InventoryPro',
-      formSubtitle: 'Lengkapi data berikut untuk mulai mengelola stok barang',
+      formSubtitle: 'Daftarkan akun untuk mulai mengelola inventaris Anda',
       formChild: Form(
         key: _formKey,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
+            Obx(() {
+              final err = _authController.authErrorMessage.value;
+              if (err == null || err.isEmpty) {
+                return const SizedBox.shrink();
+              }
+              return AuthErrorBanner(
+                message: err,
+                onDismiss: _authController.clearError,
+              );
+            }),
             TextFormField(
               controller: _nameController,
               textCapitalization: TextCapitalization.words,
               textInputAction: TextInputAction.next,
+              style: const TextStyle(color: InventoryAuthPalette.textPrimary),
+              onChanged: (_) => _authController.clearError(),
               decoration: buildAuthInputDecoration(
                 label: 'Nama Lengkap',
                 hint: 'Masukkan nama Anda',
@@ -71,6 +89,8 @@ class _RegisterPageState extends State<RegisterPage> {
               controller: _emailController,
               keyboardType: TextInputType.emailAddress,
               textInputAction: TextInputAction.next,
+              style: const TextStyle(color: InventoryAuthPalette.textPrimary),
+              onChanged: (_) => _authController.clearError(),
               decoration: buildAuthInputDecoration(
                 label: 'Email',
                 hint: 'nama@perusahaan.com',
@@ -84,10 +104,16 @@ class _RegisterPageState extends State<RegisterPage> {
                 controller: _passwordController,
                 obscureText: _authController.obscureRegisterPassword.value,
                 textInputAction: TextInputAction.next,
+                style: const TextStyle(color: InventoryAuthPalette.textPrimary),
+                onChanged: (_) => _authController.clearError(),
                 decoration: buildAuthInputDecoration(
                   label: 'Password',
+                  hint: 'Minimal 6 karakter',
                   prefixIcon: Icons.lock_outline_rounded,
                   suffixIcon: IconButton(
+                    tooltip: _authController.obscureRegisterPassword.value
+                        ? 'Tampilkan password'
+                        : 'Sembunyikan password',
                     onPressed: () {
                       _authController.obscureRegisterPassword.toggle();
                     },
@@ -108,11 +134,17 @@ class _RegisterPageState extends State<RegisterPage> {
                 controller: _confirmPasswordController,
                 obscureText: _authController.obscureConfirmPassword.value,
                 textInputAction: TextInputAction.done,
+                style: const TextStyle(color: InventoryAuthPalette.textPrimary),
+                onChanged: (_) => _authController.clearError(),
                 onFieldSubmitted: (_) => _submit(),
                 decoration: buildAuthInputDecoration(
                   label: 'Konfirmasi Password',
+                  hint: 'Ulangi password Anda',
                   prefixIcon: Icons.lock_reset_outlined,
                   suffixIcon: IconButton(
+                    tooltip: _authController.obscureConfirmPassword.value
+                        ? 'Tampilkan password'
+                        : 'Sembunyikan password',
                     onPressed: () {
                       _authController.obscureConfirmPassword.toggle();
                     },
@@ -132,35 +164,14 @@ class _RegisterPageState extends State<RegisterPage> {
             ),
             const SizedBox(height: 22),
             Obx(
-              () => FilledButton(
-                onPressed: _authController.isLoading.value ? null : _submit,
-                style: FilledButton.styleFrom(
-                  backgroundColor: InventoryAuthPalette.slateDark,
-                  foregroundColor: Colors.white,
-                  padding: const EdgeInsets.symmetric(vertical: 16),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(14),
-                  ),
-                ),
-                child: _authController.isLoading.value
-                    ? const SizedBox(
-                        width: 20,
-                        height: 20,
-                        child: CircularProgressIndicator(
-                          strokeWidth: 2,
-                          color: Colors.white,
-                        ),
-                      )
-                    : const Text(
-                        'Daftar',
-                        style: TextStyle(
-                          fontWeight: FontWeight.w700,
-                          fontSize: 15,
-                        ),
-                      ),
+              () => AuthPrimaryButton(
+                label: 'Daftar',
+                isLoading: _authController.isLoading.value,
+                onPressed: _submit,
+                icon: Icons.person_add_alt_1_rounded,
               ),
             ),
-            const SizedBox(height: 14),
+            const SizedBox(height: 16),
             Wrap(
               alignment: WrapAlignment.center,
               crossAxisAlignment: WrapCrossAlignment.center,
@@ -170,9 +181,12 @@ class _RegisterPageState extends State<RegisterPage> {
                   style: TextStyle(color: InventoryAuthPalette.textMuted),
                 ),
                 TextButton(
-                  onPressed: () => Get.offNamed(Routes.login),
+                  onPressed: () {
+                    _authController.clearError();
+                    Get.offNamed(Routes.login);
+                  },
                   style: TextButton.styleFrom(
-                    foregroundColor: InventoryAuthPalette.accentIndigo,
+                    foregroundColor: InventoryAuthPalette.cyanGlow,
                   ),
                   child: const Text(
                     'Masuk di sini',

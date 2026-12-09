@@ -5,7 +5,7 @@ import '../../data/remote/supabase_service.dart';
 import '../../modules/auth/controllers/auth_controller.dart';
 import '../routes/app_routes.dart';
 
-/// Middleware GetX untuk memproteksi halaman yang membutuhkan sesi login.
+/// Middleware GetX untuk memproteksi halaman yang membutuhkan sesi login & token aman.
 class AuthMiddleware extends GetMiddleware {
   AuthMiddleware({this.enforceInTestMode = false});
 
@@ -27,14 +27,24 @@ class AuthMiddleware extends GetMiddleware {
   }
 
   bool _isUserAuthenticated() {
-    if (SupabaseService.isInitialized &&
+    final hasSupabaseSession =
+        SupabaseService.isInitialized &&
         Get.isRegistered<SupabaseService>() &&
-        SupabaseService.to.isAuthenticated) {
+        SupabaseService.to.isAuthenticated;
+
+    final hasAuthCtrl = Get.isRegistered<AuthController>();
+    final authCtrl = hasAuthCtrl ? Get.find<AuthController>() : null;
+
+    if (SupabaseService.isInitialized) {
+      if (!hasSupabaseSession) return false;
+      if (authCtrl != null) {
+        return authCtrl.hasStoredToken.value || authCtrl.currentUser.value != null;
+      }
       return true;
     }
-    if (Get.isRegistered<AuthController>() &&
-        Get.find<AuthController>().currentUser.value != null) {
-      return true;
+
+    if (authCtrl != null) {
+      return authCtrl.hasStoredToken.value || authCtrl.currentUser.value != null;
     }
     return false;
   }
@@ -55,12 +65,23 @@ class GuestMiddleware extends GetMiddleware {
       return null;
     }
 
-    final isAuth =
-        (SupabaseService.isInitialized &&
-            Get.isRegistered<SupabaseService>() &&
-            SupabaseService.to.isAuthenticated) ||
-        (Get.isRegistered<AuthController>() &&
-            Get.find<AuthController>().currentUser.value != null);
+    final hasSupabaseSession =
+        SupabaseService.isInitialized &&
+        Get.isRegistered<SupabaseService>() &&
+        SupabaseService.to.isAuthenticated;
+
+    final authCtrl = Get.isRegistered<AuthController>()
+        ? Get.find<AuthController>()
+        : null;
+
+    final isAuth = SupabaseService.isInitialized
+        ? (hasSupabaseSession &&
+              (authCtrl == null ||
+                  authCtrl.hasStoredToken.value ||
+                  authCtrl.currentUser.value != null))
+        : (authCtrl != null &&
+              (authCtrl.hasStoredToken.value ||
+                  authCtrl.currentUser.value != null));
 
     if (isAuth) {
       return const RouteSettings(name: Routes.dashboard);
