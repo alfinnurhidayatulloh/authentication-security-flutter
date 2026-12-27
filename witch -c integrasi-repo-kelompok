@@ -1,0 +1,21 @@
+ .vscode/launch.json                               |   15 [32m+[m
+ PROGRESS_NOTE.md                                  |   97 [32m++[m
+ lib/app/middlewares/auth_middleware.dart          |   45 [32m+[m[31m-[m
+ lib/data/services/auth_service.dart               |  245 [32m++++[m
+ lib/data/services/secure_storage_service.dart     |  142 [32m++[m
+ lib/main.dart                                     |   30 [32m+[m[31m-[m
+ lib/modules/auth/controllers/auth_controller.dart |  202 [32m++[m[31m-[m
+ lib/modules/auth/views/login_page.dart            |  131 [32m+[m[31m-[m
+ lib/modules/auth/views/register_page.dart         |   76 [32m+[m[31m-[m
+ lib/modules/auth/widgets/auth_shell.dart          |  743 [32m++++++++[m[31m---[m
+ lib/modules/items/views/item_list_page.dart       | 1424 [32m+++++++++++++++++[m[31m----[m
+ linux/flutter/generated_plugin_registrant.cc      |    4 [32m+[m
+ linux/flutter/generated_plugins.cmake             |    1 [32m+[m
+ macos/Flutter/GeneratedPluginRegistrant.swift     |    2 [32m+[m
+ pubspec.lock                                      |   48 [32m+[m
+ pubspec.yaml                                      |    1 [32m+[m
+ test/auth_and_profile_test.dart                   |  281 [32m+++[m[31m-[m
+ test/widget_test.dart                             |    3 [32m+[m[31m-[m
+ windows/flutter/generated_plugin_registrant.cc    |    3 [32m+[m
+ windows/flutter/generated_plugins.cmake           |    1 [32m+[m
+ 20 files changed, 2892 insertions(+), 602 deletions(-)
